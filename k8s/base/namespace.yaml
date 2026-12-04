@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: andes-prod
+  labels:
+    # El Load Balancer Controller solo marca "Ready" un pod cuando el ALB ya lo ve sano
+    elbv2.k8s.aws/pod-readiness-gate-inject: enabled

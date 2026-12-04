@@ -1,0 +1,34 @@
+# Pruebas gratuitas en minikube: sin ALB ni EBS
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: andes-prod
+resources:
+  - ../../base
+configMapGenerator:
+  - name: frontend-local
+    files:
+      - default.conf=nginx-local.conf
+patches:
+  - target:
+      kind: StatefulSet
+      name: db
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+        value: standard
+  # Sin ALB, Nginx reenvia /api al Service de la API
+  - target:
+      kind: Deployment
+      name: frontend
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes
+        value:
+          - name: nginx-local
+            configMap:
+              name: frontend-local
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts
+        value:
+          - name: nginx-local
+            mountPath: /etc/nginx/conf.d

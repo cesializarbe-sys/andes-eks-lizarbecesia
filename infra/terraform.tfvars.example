@@ -1,0 +1,5 @@
+# Copia este archivo como terraform.tfvars (ignorado por Git) y completa tus datos
+alumno          = "lizarbe-tunombre"
+github_owner    = "cesializarbe-sys"
+github_owner_id = "000000" # gh api users/cesializarbe-sys --jq .id
+github_repo_id  = "000000" # gh api repos/cesializarbe-sys/andes-eks-lizarbe --jq .id

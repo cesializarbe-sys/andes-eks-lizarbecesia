@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - storageclass.yaml
+  - ingress.yaml
+patches:
+  # Healthcheck de cada target group del ALB
+  - target:
+      kind: Service
+      name: api
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          alb.ingress.kubernetes.io/healthcheck-path: /readyz
+  - target:
+      kind: Service
+      name: frontend
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          alb.ingress.kubernetes.io/healthcheck-path: /healthz
+images:
+  # scripts/deploy.ps1 reemplaza ECR_REGISTRY por el registro real de la cuenta
+  - name: andes-api
+    newName: ECR_REGISTRY/andes-api
+    newTag: v1.0.0
+  - name: andes-frontend
+    newName: ECR_REGISTRY/andes-frontend
+    newTag: v1.0.0

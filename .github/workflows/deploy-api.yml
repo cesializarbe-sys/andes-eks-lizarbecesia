@@ -1,0 +1,67 @@
+name: Desplegar API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# id-token permite pedir el token OIDC; no hay llaves de AWS guardadas
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  CLUSTER_NAME: andes-eks-lizarbe
+  NAMESPACE: andes-prod
+  REPOSITORY: andes-api
+
+jobs:
+  deploy:
+    # Se omite mientras no exista la variable del repositorio
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Autenticar en AWS con OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Iniciar sesion en ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Construir y publicar la imagen
+        id: image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          VERSION=$(tr -d '[:space:]' < apps/api/VERSION)
+          IMAGE="$REGISTRY/$REPOSITORY:$VERSION-${GITHUB_SHA::7}"
+          docker build --provenance=false --build-arg APP_VERSION="$VERSION" -t "$IMAGE" apps/api
+          docker push "$IMAGE"
+          echo "uri=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Actualizar el Deployment
+        env:
+          IMAGE: ${{ steps.image.outputs.uri }}
+        run: |
+          aws eks update-kubeconfig --region "$AWS_REGION" --name "$CLUSTER_NAME"
+          kubectl set image deployment/api api="$IMAGE" -n "$NAMESPACE"
+          kubectl annotate deployment/api -n "$NAMESPACE" --overwrite \
+            kubernetes.io/change-cause="pipeline ${IMAGE##*:}"
+          kubectl rollout status deployment/api -n "$NAMESPACE" --timeout=5m
+
+      - name: Diagnostico si falla
+        if: failure()
+        run: |
+          kubectl get pods -n "$NAMESPACE" || true
+          kubectl get events -n "$NAMESPACE" --sort-by=.lastTimestamp | tail -20 || true

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Andes Market</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Andes Market</h1>
+    <p id="info">Conectando con la API...</p>
+  </header>
+
+  <main>
+    <form id="form">
+      <label>Producto <input name="name" required maxlength="120" autocomplete="off"></label>
+      <label>Precio (S/) <input name="price" type="number" required min="0" step="0.01"></label>
+      <button>Agregar</button>
+    </form>
+    <p id="error" role="alert"></p>
+
+    <table>
+      <thead><tr><th>ID</th><th>Producto</th><th>Precio</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+# Terraform: el estado y los valores locales NUNCA van al repositorio
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan*
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Secretos y credenciales
+.env
+.env.*
+*.pem
+*.key
+*secret*.local.*
+kubeconfig*
+.aws/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Sistema
+.DS_Store
+Thumbs.db

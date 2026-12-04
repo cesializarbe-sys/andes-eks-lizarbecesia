@@ -1,0 +1,17 @@
+{
+  "name": "andes-api",
+  "version": "1.0.0",
+  "description": "API REST de productos de Andes Market",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "pg": "^8.16.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

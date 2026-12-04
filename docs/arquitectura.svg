@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1c1917">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#57534e"/></marker>
+  </defs>
+  <rect width="960" height="640" fill="#ffffff"/>
+  <g text-anchor="middle">
+    <!-- Usuarios -->
+    <rect x="230" y="12" width="180" height="36" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="320" y="35">Usuarios (Internet)</text>
+
+    <!-- VPC -->
+    <rect x="20" y="70" width="680" height="555" rx="10" fill="#fafaf9" stroke="#14532d" stroke-width="2"/>
+    <text x="360" y="92" font-weight="bold">VPC 10.0.0.0/16 · us-east-1a y us-east-1b · Internet Gateway</text>
+
+    <!-- Subredes publicas -->
+    <rect x="40" y="105" width="640" height="115" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="360" y="124">Subredes públicas 10.0.1.0/24 y 10.0.2.0/24</text>
+    <rect x="70" y="138" width="330" height="62" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="235" y="164" font-weight="bold">ALB (Ingress, internet-facing)</text>
+    <text x="235" y="184">/ → frontend · /api → api</text>
+    <rect x="450" y="138" width="200" height="62" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="550" y="164" font-weight="bold">NAT Gateway (1)</text>
+    <text x="550" y="184">salida a Internet</text>
+
+    <!-- Subredes privadas -->
+    <rect x="40" y="235" width="640" height="375" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="360" y="256">Subredes privadas 10.0.11.0/24 y 10.0.12.0/24 · EKS andes-eks-lizarbe</text>
+    <text x="360" y="274">Node group: 2 × c7i-flex.large (mín. 1, máx. 3)</text>
+
+    <rect x="60" y="290" width="600" height="190" rx="8" fill="none" stroke="#1d4ed8" stroke-dasharray="6 4"/>
+    <text x="360" y="310" fill="#1d4ed8">namespace andes-prod</text>
+
+    <rect x="80" y="330" width="160" height="90" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="160" y="355" font-weight="bold">frontend</text>
+    <text x="160" y="377">Nginx sin root</text>
+    <text x="160" y="397">2 réplicas</text>
+
+    <rect x="280" y="330" width="160" height="90" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="360" y="355" font-weight="bold">api (Node.js)</text>
+    <text x="360" y="377">HPA 2 a 6 pods</text>
+    <text x="360" y="397">CPU objetivo 60 %</text>
+
+    <rect x="480" y="330" width="160" height="90" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="560" y="355" font-weight="bold">db (PostgreSQL)</text>
+    <text x="560" y="377">StatefulSet 1 réplica</text>
+    <text x="560" y="397">Service headless</text>
+
+    <rect x="480" y="440" width="160" height="28" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="560" y="459">EBS gp3 · 5 Gi</text>
+    <text x="260" y="459">ConfigMap · Secret · probes · límites</text>
+
+    <rect x="60" y="500" width="600" height="90" rx="6" fill="#fff" stroke="#78716c"/>
+    <text x="360" y="524" font-weight="bold">Complementos</text>
+    <text x="360" y="548">metrics-server · AWS Load Balancer Controller · EBS CSI driver · CloudWatch Observability</text>
+    <text x="360" y="572">IAM por EKS Pod Identity (un rol por componente)</text>
+
+    <!-- Servicios externos -->
+    <rect x="745" y="105" width="195" height="80" rx="8" fill="#fff" stroke="#78716c"/>
+    <text x="842" y="132" font-weight="bold">GitHub Actions</text>
+    <text x="842" y="154">push a main</text>
+    <text x="842" y="172">OIDC, sin llaves</text>
+
+    <rect x="745" y="250" width="195" height="62" rx="8" fill="#fff" stroke="#78716c"/>
+    <text x="842" y="276" font-weight="bold">Amazon ECR</text>
+    <text x="842" y="296">escaneo al subir</text>
+
+    <rect x="745" y="515" width="195" height="62" rx="8" fill="#fff" stroke="#78716c"/>
+    <text x="842" y="541" font-weight="bold">Amazon CloudWatch</text>
+    <text x="842" y="561">logs y Container Insights</text>
+
+    <text x="842" y="215">push de imagen</text>
+    <text x="842" y="345">pull de imágenes</text>
+    <text x="842" y="402">el pipeline actualiza</text>
+    <text x="842" y="420">el Deployment (API EKS)</text>
+  </g>
+
+  <g stroke="#57534e" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M320 48 L320 136"/>
+    <path d="M160 200 L160 328"/>
+    <path d="M360 200 L360 328"/>
+    <path d="M440 375 L478 375"/>
+    <path d="M560 420 L560 438"/>
+    <path d="M842 185 L842 200"/>
+    <path d="M842 224 L842 248"/>
+    <path d="M745 281 L682 281"/>
+    <path d="M660 545 L743 545"/>
+  </g>
+</svg>
