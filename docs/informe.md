@@ -1,7 +1,6 @@
 # S09 · AP7: Despliegue de infraestructura Kubernetes
 
 **Estudiante:** Cesia Belén Lizarbe Mesajil
-**Código:** 
 **Curso:** Orquestadores y Automatización de Software
 **Repositorio:** https://github.com/cesializarbe-sys/andes-eks-lizarbecesia · **Video:** https://youtu.be/IYtyP-q2YIY
 
