@@ -127,7 +127,7 @@ Aproximadamente USD 261 al mes más tráfico y logs (tabla de la sección 5). Do
 |---|---|---|
 | 1,06 % de errores en la carga y reinicio de `db-0` | La liveness probe de PostgreSQL expiraba en 1 s durante la carga | `timeoutSeconds: 5` en las probes; al repetir, 0 % de errores |
 | El HPA mostraba `<unknown>` justo después de cambiar el Deployment | Los pods nuevos aún no tenían métricas | Esperar antes de medir |
-| No se desplegó en AWS | No fue posible usar AWS para esta entrega | Ejecución local con minikube |
+| No se desplegó en AWS | Opté por trabajar en local y no crear recursos en AWS | Ejecución con minikube; la infraestructura de AWS queda definida en código, sin ejecutar |
 
 ## 5. Costo mensual estimado (730 h, us-east-1)
 
