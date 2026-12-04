@@ -1,7 +1,7 @@
 # S09 · AP7: Despliegue de infraestructura Kubernetes
 
 **Estudiante:** Cesia Belén Lizarbe Mesajil
-**Código:** _código de estudiante_
+**Código:** 
 **Curso:** Orquestadores y Automatización de Software
 **Repositorio:** https://github.com/cesializarbe-sys/andes-eks-lizarbecesia · **Video:** https://youtu.be/IYtyP-q2YIY
 
@@ -19,13 +19,13 @@ Ejecución local: Ingress NGINX (en lugar del ALB) → Services `frontend` y `ap
 
 ## 2. Evidencias
 
-Las salidas completas están en `docs/evidencias/`.
+Las capturas están en `docs/evidencias/`.
 
 ### Fase 1 · Red base
 No ejecutada en AWS. La VPC, las 4 subredes, el NAT Gateway y las etiquetas están definidos en `infra/vpc.tf`.
 
 ### Fase 2 · Clúster
-No se creó EKS (definido en `infra/eks.tf`). En local: un nodo minikube `Ready`, Kubernetes v1.35.1 (`fase2-3-cluster.txt`).
+No se creó EKS (definido en `infra/eks.tf`). En local: un nodo minikube `Ready`, Kubernetes v1.35.1.
 
 ![Nodo, consumo y recursos de andes-prod](evidencias/fase2-3-5-nodos-y-app.png)
 
@@ -35,20 +35,20 @@ metrics-server e Ingress NGINX como complementos de minikube. No se instalaron A
 El consumo del nodo (`kubectl top nodes`) aparece en la captura de la fase 2.
 
 ### Fase 4 · Imágenes
-Se construyeron `andes-api` y `andes-frontend` con Dockerfile multi-stage y usuario no root. No se publicaron en ECR (`fase4-imagenes.txt`).
+Se construyeron `andes-api` y `andes-frontend` con Dockerfile multi-stage y usuario no root. No se publicaron en ECR.
 
 ### Fase 5 · Aplicación
-Frontend y API con 2 réplicas, base de datos con 1. Se creó el producto "Quinua 1 kg" por la API y se comprobó con `psql` en la base de datos (`fase5-app.txt`).
+Frontend y API con 2 réplicas, base de datos con 1. Se creó el producto "Quinua 1 kg" por la API y se comprobó con `psql` en la base de datos.
 
 Los pods y Services (`kubectl get all`) aparecen en la captura de la fase 2.
 
 ### Fase 6 · Ingress
-Rutas `/` al frontend y `/api` a la API con Ingress NGINX (`fase6-ingress.txt`).
+Rutas `/` al frontend y `/api` a la API con Ingress NGINX.
 
 ![Tienda en localhost:8081](evidencias/fase6-tienda.png)
 
 ### Fase 7 · Escalado automático
-HPA de 2 a 6 réplicas con objetivo de 60 % de CPU; carga con k6 de hasta 60 usuarios virtuales durante 5 minutos (`fase7-hpa-watch.txt`).
+HPA de 2 a 6 réplicas con objetivo de 60 % de CPU; carga con k6 de hasta 60 usuarios virtuales durante 5 minutos.
 
 | Momento (primera carga) | CPU | Réplicas |
 |---|---|---|
@@ -69,9 +69,9 @@ Capturas de una corrida posterior:
 ![HPA subiendo de 2 a 6 réplicas](evidencias/fase7-hpa.png)
 
 ### Fase 8 · Actualización y rollback
-- **Sin cortes:** al pasar de v1.0.0 a v1.1.0, el bucle de `curl` hizo 139 peticiones con 0 errores (`fase8-curl-loop.txt`).
+- **Sin cortes:** al pasar de v1.0.0 a v1.1.0, el bucle de `curl` hizo 139 peticiones con 0 errores.
 - **Fallo:** v1.2.0 no existe y el pod quedó en `ErrImagePull`. Los eventos de `describe` muestran `Failed to pull image "andes-api:v1.2.0"`. `logs` no muestra la aplicación porque el contenedor nunca arrancó. Los pods v1.1.0 siguieron atendiendo.
-- **Rollback:** `kubectl rollout undo` volvió a v1.1.0 (revisión 4 del historial) (`fase8-rollout.txt`).
+- **Rollback:** `kubectl rollout undo` volvió a v1.1.0 (revisión 4 del historial).
 
 Salida de la terminal (extracto):
 
@@ -99,7 +99,7 @@ El workflow `.github/workflows/deploy-api.yml` (OIDC, ECR y actualización del D
 Los nodos no necesitan recibir conexiones desde Internet: sin IP pública se reduce la superficie de ataque y la entrada de usuarios es solo el ALB. El NAT Gateway permite que los nodos salgan a Internet sin que se puedan iniciar conexiones hacia ellos. Si se elimina, los pods en ejecución seguirían y el ALB seguiría enviando tráfico, pero fallarían las descargas de imágenes nuevas, las llamadas a las APIs de AWS (credenciales de Pod Identity, balanceador, volúmenes) y el envío de logs a CloudWatch, porque este diseño no tiene VPC endpoints. (Respuesta teórica: no se probó en AWS.)
 
 ### 2. Quita los requests de CPU del Deployment de api. ¿El HPA sigue escalando? Explica por qué y demuéstralo.
-Depende del `limit`. Si quito solo el request, Kubernetes copia el límite como request (500m), así que el HPA sigue calculando (`ValidMetricFound`), aunque escalaría más tarde porque el 60 % ahora es de 500m y no de 100m. Si quito también el límite, el HPA muestra `<unknown>` y no puede escalar: `missing request for cpu in container api`. El porcentaje de uso se calcula sobre el request (`pregunta2-hpa-sin-requests.txt`).
+Depende del `limit`. Si quito solo el request, Kubernetes copia el límite como request (500m), así que el HPA sigue calculando (`ValidMetricFound`), aunque escalaría más tarde porque el 60 % ahora es de 500m y no de 100m. Si quito también el límite, el HPA muestra `<unknown>` y no puede escalar: `missing request for cpu in container api`. El porcentaje de uso se calcula sobre el request.
 
 ```text
 api    Deployment/api   cpu: <unknown>/60%   2         6         2
@@ -108,7 +108,7 @@ ScalingActive   False   FailedGetResourceMetric  ... failed to get cpu utilizati
 ```
 
 ### 3. Borra el pod de la base de datos. ¿Se pierden los productos? ¿Qué objetos de Kubernetes lo evitan y cómo?
-No. Borré `db-0`, el StatefulSet lo recreó con el mismo nombre y volvió a montar el mismo volumen; el producto "Quinua 1 kg" seguía ahí. Lo permiten el StatefulSet (identidad estable), el PersistentVolumeClaim creado con `volumeClaimTemplates` y el PersistentVolume, que existe aparte del pod. Si se borrara el PVC, con `reclaimPolicy: Delete` sí se perderían (`pregunta3-persistencia.txt`).
+No. Borré `db-0`, el StatefulSet lo recreó con el mismo nombre y volvió a montar el mismo volumen; el producto "Quinua 1 kg" seguía ahí. Lo permiten el StatefulSet (identidad estable), el PersistentVolumeClaim creado con `volumeClaimTemplates` y el PersistentVolume, que existe aparte del pod. Si se borrara el PVC, con `reclaimPolicy: Delete` sí se perderían.
 
 ![Recreación del pod db-0](evidencias/pregunta3-persistencia.png)
 
@@ -127,7 +127,7 @@ Aproximadamente USD 261 al mes más tráfico y logs (tabla de la sección 5). Do
 |---|---|---|
 | 1,06 % de errores en la carga y reinicio de `db-0` | La liveness probe de PostgreSQL expiraba en 1 s durante la carga | `timeoutSeconds: 5` en las probes; al repetir, 0 % de errores |
 | El HPA mostraba `<unknown>` justo después de cambiar el Deployment | Los pods nuevos aún no tenían métricas | Esperar antes de medir |
-| No se desplegó en AWS | _explica qué te ocurrió_ | Ejecución local con minikube |
+| No se desplegó en AWS | No fue posible usar AWS para esta entrega | Ejecución local con minikube |
 
 ## 5. Costo mensual estimado (730 h, us-east-1)
 

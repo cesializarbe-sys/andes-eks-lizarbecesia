@@ -2,6 +2,10 @@
 
 Aplicación de 3 capas (Nginx, API Node.js, PostgreSQL) sobre Amazon EKS, creada con Terraform.
 
+> **Nota:** la entrega se ejecutó en **local con minikube**, no en AWS. Los pasos de EKS de este documento describen el diseño y no se ejecutaron.
+
+**Informe:** [docs/informe.pdf](docs/informe.pdf)
+
 **Video:** https://youtu.be/IYtyP-q2YIY
 
 ![Arquitectura](docs/arquitectura.svg)
